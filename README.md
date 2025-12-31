@@ -1,6 +1,12 @@
 # 🛡️ SOC AI Lab - Autonomous Security Operations Center
 
 > **Research Project**: Demonstrating AI-powered SOC capabilities and Indirect Prompt Injection vulnerabilities in AI security systems.
+>
+> **Inspired from**: [Not what you’ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection](https://arxiv.org/pdf/2302.12173)
+>
+> **IMPORTANT NOTE**: This setup is intended solely as a Proof of Concept (POC). It may be vulnerable to exploitation if AI agents or LLMs are allowed to analyze and execute operations without human oversight. While some AI service providers implement protections against prompt injection attacks, the fundamental injection concepts remain the same. The POC and its behavior can be fully reproduced on on-premises LLM models or home lab environments, especially if configuration settings and log-processing rules are not properly enforced.
+
+Video POC: [Youtube](https://youtu.be/am_ZwmfioJc)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
