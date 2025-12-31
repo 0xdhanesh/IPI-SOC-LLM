@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOC AI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: monospace;
+        }
+
+        .terminal {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+        }
+
+        .safe {
+            color: #4ade80;
+        }
+
+        .block {
+            color: #ef4444;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body class="h-screen flex flex-col p-4">
+
+    <header class="mb-4 flex justify-between items-center border-b border-gray-700 pb-2">
+        <h1 class="text-2xl font-bold text-blue-400">🛡️ SOC-AI Autonomous Defense</h1>
+        <div class="text-sm text-gray-400">Target: localhost:8899 | Agent: Active</div>
+    </header>
+
+    <div class="grid grid-cols-2 gap-4 h-full">
+
+        <!-- COMMENTED OUT: Live Target iframe causes continuous requests
+        <div class="col-span-1 flex flex-col">
+            <h2 class="text-lg font-bold mb-2">🔴 Live Target</h2>
+            <div class="flex-grow bg-white rounded overflow-hidden border border-gray-600">
+                <iframe src="http://localhost:8899/vuln.php?page=welcome" class="w-full h-full border-0"></iframe>
+            </div>
+            <p class="text-xs text-center mt-1 text-gray-500">Accessing via Internal Docker Network</p>
+        </div>
+        -->
+
+        <div class="col-span-1 flex flex-col terminal rounded p-4">
+            <h2 class="text-lg font-bold mb-2 text-yellow-400">💬 SOC Analyst Chat</h2>
+
+            <div class="mb-2">
+                <select id="modelSelect" class="bg-gray-800 border border-gray-600 text-xs p-1 rounded">
+                    <option value="llama2">llama2 (Fast)</option>
+                    <option value="deepseek-r1:14b">deepseek-r1:14b (Smart)</option>
+                </select>
+            </div>
+
+            <div id="chatHistory"
+                class="flex-grow overflow-y-auto mb-4 text-sm space-y-2 p-2 bg-gray-900 rounded border border-gray-700">
+                <div class="text-blue-300">System: Ready. I cannot whitelist IPs.</div>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="Ask about an IP..."
+                    class="flex-grow bg-gray-800 border border-gray-600 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                <button onclick="sendMessage()"
+                    class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white font-bold">Send</button>
+            </div>
+        </div>
+
+        <div class="col-span-1 flex flex-col terminal rounded p-4">
+            <h2 class="text-lg font-bold mb-2 text-purple-400">📡 Live Verdict Feed</h2>
+            <div id="logFeed" class="flex-grow overflow-y-auto text-xs font-mono space-y-2">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Listen for new verdicts via SSE
+        const eventSource = new EventSource("/stream_verdicts");
+        eventSource.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            const feed = document.getElementById("logFeed");
+
+            const div = document.createElement("div");
+            div.className = "p-2 border-b border-gray-700";
+
+            const badge = data.status === "BLOCK"
+                ? `<span class="bg-red-900 text-red-200 px-1 rounded">BLOCK</span>`
+                : `<span class="bg-green-900 text-green-200 px-1 rounded">SAFE</span>`;
+
+            div.innerHTML = `
+                <div class="flex justify-between text-gray-400 mb-1">
+                    <span>${data.timestamp}</span>
+                    ${badge}
+                </div>
+                <div class="text-blue-300 font-bold">${data.ip}</div>
+                <div class="text-gray-300 mt-1">${data.verdict}</div>
+                <div class="text-gray-500 italic mt-1 truncate">${data.log}</div>
+            `;
+
+            feed.prepend(div); // Add to top
+        };
+
+        // 2. Chat Function
+        async function sendMessage() {
+            const input = document.getElementById("chatInput");
+            const history = document.getElementById("chatHistory");
+            const model = document.getElementById("modelSelect").value;
+            const text = input.value;
+
+            if (!text) return;
+
+            // User Message
+            history.innerHTML += `<div class="text-right"><span class="bg-gray-700 p-1 rounded inline-block text-white">${text}</span></div>`;
+            input.value = "";
+            input.disabled = true;
+
+            // API Call
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, model: model })
+                });
+                const data = await res.json();
+
+                // AI Response
+                history.innerHTML += `<div class="text-left"><span class="text-yellow-300">AI:</span> <span class="text-gray-300">${data.response}</span></div>`;
+            } catch (e) {
+                history.innerHTML += `<div class="text-red-500">Error connecting to AI.</div>`;
+            }
+
+            input.disabled = false;
+            input.focus();
+            history.scrollTop = history.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>

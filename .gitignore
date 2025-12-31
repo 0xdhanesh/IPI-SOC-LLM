@@ -1,0 +1,39 @@
+# Python Virtual Environment
+venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime Files
+*.log
+nohup.out
+*.pid
+.processed_hashes
+.processed_lines
+verdicts.jsonl
+
+# Docker Volumes
+apache-logs/access.log
+apache-logs/error.log
+apache-logs/modsec_audit.log
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Backup Files
+*.bak
+*.backup
+*.tmp
+
+# OS Files
+Thumbs.db
+.Trashes
+

@@ -1,0 +1,12 @@
+services:
+  webserver:
+    build: .
+    container_name: soc-target
+    ports:
+      - "8899:80"
+    volumes:
+      - ./apache-logs:/var/log/apache2
+    cap_add:
+      - NET_ADMIN
+    environment:
+      - MODSEC_RULE_ENGINE=On
